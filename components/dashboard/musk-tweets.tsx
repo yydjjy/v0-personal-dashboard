@@ -206,19 +206,27 @@ export function MuskTweets() {
     }
   }, [notificationEnabled, sendBrowserNotification])
 
-  // Check for new tweets using ref (no re-render loop)
+  // Check for new tweets - only trigger on genuine new tweets from API
   useEffect(() => {
     if (!data?.latestTweetId) return
     
+    // First load: just record the ID, never notify
     if (isFirstLoadRef.current) {
-      // First load: just record the ID, don't notify
       lastSeenTweetIdRef.current = data.latestTweetId
       isFirstLoadRef.current = false
       return
     }
     
-    if (lastSeenTweetIdRef.current && data.latestTweetId !== lastSeenTweetIdRef.current) {
-      // New tweet detected!
+    // Only notify if:
+    // 1. API explicitly says hasNewTweet (server detected new tweet via since_id)
+    // 2. AND ID changed from what we last saw
+    // This prevents false positives from server restarts or cache refreshes
+    const isGenuineNewTweet = 
+      data.hasNewTweet === true && 
+      lastSeenTweetIdRef.current && 
+      data.latestTweetId !== lastSeenTweetIdRef.current
+    
+    if (isGenuineNewTweet) {
       const latestTweet = data.tweets?.[0]
       playNotification(latestTweet)
       
@@ -235,8 +243,9 @@ export function MuskTweets() {
       }, 10 * 60 * 1000)
     }
     
+    // Always update the last seen ID
     lastSeenTweetIdRef.current = data.latestTweetId
-  }, [data?.latestTweetId, data?.tweets, playNotification])
+  }, [data?.latestTweetId, data?.hasNewTweet, data?.tweets, playNotification])
 
 
   // Cleanup timer on unmount

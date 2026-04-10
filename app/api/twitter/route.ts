@@ -23,6 +23,7 @@ let cache = {
   tweets: [] as Tweet[],           // All tweets from past 7 days
   lastFetchTime: 0,                // Last successful fetch timestamp
   lastTweetId: null as string | null,
+  isFirstFetch: true,              // Track if this is the first fetch after server restart
 }
 
 // Get China timezone date string (UTC+8)
@@ -101,31 +102,28 @@ export async function GET() {
     if (needsFullRefresh) {
       // Full fetch: get all tweets from past 7 days
       const tweets = await fetchTweets(bearerToken, weekStartUTC)
-      console.log("[v0] Full fetch: got", tweets.length, "tweets")
       if (tweets.length > 0) {
-        // Check if there's a new tweet
-        if (cache.lastTweetId && tweets[0].id !== cache.lastTweetId) {
+        // Only mark as new if NOT first fetch AND tweet ID changed
+        // This prevents false alerts on server restart
+        if (!cache.isFirstFetch && cache.lastTweetId && tweets[0].id !== cache.lastTweetId) {
           hasNewTweet = true
         }
         cache.tweets = tweets
         cache.lastTweetId = tweets[0].id
-        console.log("[v0] Cache updated with", tweets.length, "tweets, latest ID:", tweets[0].id)
+        cache.isFirstFetch = false
       }
       cache.lastFetchTime = now.getTime()
     } else if (needsIncrementalCheck && cache.lastTweetId) {
       // Incremental fetch: only get tweets newer than last known
       const newTweets = await fetchTweets(bearerToken, weekStartUTC, cache.lastTweetId)
-      console.log("[v0] Incremental fetch: got", newTweets.length, "new tweets")
       if (newTweets.length > 0) {
+        // Real new tweets found - this is a genuine alert
         hasNewTweet = true
         // Prepend new tweets to cache
         cache.tweets = [...newTweets, ...cache.tweets]
         cache.lastTweetId = newTweets[0].id
-        console.log("[v0] Added new tweets, total now:", cache.tweets.length)
       }
       cache.lastFetchTime = now.getTime()
-    } else {
-      console.log("[v0] Using cached data, cache age:", Math.round(cacheAge/1000), "seconds")
     }
     
     // Filter out tweets older than 7 days from cache
@@ -141,7 +139,6 @@ export async function GET() {
       const date = getChinaDateString(new Date(tweet.created_at))
       dailyCounts[date] = (dailyCounts[date] || 0) + 1
     }
-    console.log("[v0] Daily counts:", JSON.stringify(dailyCounts))
     
     // Build daily stats array for past 7 days
     const dailyStats: { date: string; count: number }[] = []
