@@ -76,9 +76,9 @@ export function MuskTweets() {
   
   // Use a stable URL - since_id optimization on server means frequent polling is cheap
   const { data, error, isLoading, isValidating, mutate } = useSWR<TwitterData>("/api/twitter", fetcher, {
-    refreshInterval: 15000, // Check every 15 seconds - since_id makes this cost-efficient
-    revalidateOnFocus: false, // Don't refetch on focus to save API calls
-    dedupingInterval: 10000,
+    refreshInterval: 10000, // Check every 10 seconds for faster alerts
+    revalidateOnFocus: true,
+    dedupingInterval: 5000,
   })
   
   const handleRefresh = useCallback(() => {
