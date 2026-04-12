@@ -19,6 +19,7 @@ import { PortfolioTracker } from "@/components/dashboard/portfolio-tracker"
 import { ThemeToggle } from "@/components/dashboard/theme-toggle"
 import { MuskTweets } from "@/components/dashboard/musk-tweets"
 import { CZTweet } from "@/components/dashboard/cz-tweet"
+import { PolymarketEmbed } from "@/components/dashboard/polymarket-embed"
 
 export default function DashboardPage() {
   const [showFloatingPrices, setShowFloatingPrices] = useState(false)
@@ -114,11 +115,15 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* Right Column - Prices */}
+          {/* Right Column - Prices & Polystrike */}
           <div className="lg:col-span-3 space-y-3">
-            {/* Prices Panel - Now takes the main space */}
-            <div className="bg-card/30 border border-border/50 rounded-lg p-3" style={{ height: "calc(100vh - 200px)" }}>
+            {/* Prices Panel */}
+            <div className="bg-card/30 border border-border/50 rounded-lg p-3" style={{ height: "calc(100vh - 420px)" }}>
               <PricesPanel />
+            </div>
+            {/* Polystrike Tracker */}
+            <div style={{ height: "200px" }}>
+              <PolymarketEmbed />
             </div>
           </div>
         </div>
