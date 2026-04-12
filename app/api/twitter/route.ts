@@ -99,14 +99,25 @@ export async function GET() {
     
     let hasNewTweet = false
     
+    console.log("[v0] Cache state:", { 
+      isFirstFetch: cache.isFirstFetch, 
+      lastTweetId: cache.lastTweetId,
+      tweetsCount: cache.tweets.length,
+      cacheAge: Math.round(cacheAge / 1000) + "s",
+      needsFullRefresh,
+      needsIncrementalCheck
+    })
+    
     if (needsFullRefresh) {
       // Full fetch: get all tweets from past 7 days
       const tweets = await fetchTweets(bearerToken, weekStartUTC)
+      console.log("[v0] Full fetch got", tweets.length, "tweets, latest:", tweets[0]?.id)
       if (tweets.length > 0) {
         // Only mark as new if NOT first fetch AND tweet ID changed
         // This prevents false alerts on server restart
         if (!cache.isFirstFetch && cache.lastTweetId && tweets[0].id !== cache.lastTweetId) {
           hasNewTweet = true
+          console.log("[v0] New tweet detected in full fetch!")
         }
         cache.tweets = tweets
         cache.lastTweetId = tweets[0].id
@@ -116,15 +127,19 @@ export async function GET() {
     } else if (needsIncrementalCheck && cache.lastTweetId) {
       // Incremental fetch: only get tweets newer than last known
       const newTweets = await fetchTweets(bearerToken, weekStartUTC, cache.lastTweetId)
+      console.log("[v0] Incremental fetch got", newTweets.length, "new tweets")
       if (newTweets.length > 0) {
         // Real new tweets found - this is a genuine alert
         hasNewTweet = true
+        console.log("[v0] New tweet detected in incremental fetch!")
         // Prepend new tweets to cache
         cache.tweets = [...newTweets, ...cache.tweets]
         cache.lastTweetId = newTweets[0].id
       }
       cache.lastFetchTime = now.getTime()
     }
+    
+    console.log("[v0] Returning hasNewTweet:", hasNewTweet)
     
     // Filter out tweets older than 7 days from cache
     const sevenDaysAgoStr = getChinaDateString(weekAgo)
