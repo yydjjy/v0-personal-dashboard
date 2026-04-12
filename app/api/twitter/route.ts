@@ -170,6 +170,8 @@ export async function GET() {
     const todayTweets = cache.tweets.filter(t => 
       getChinaDateString(new Date(t.created_at)) === todayChina
     )
+    
+    console.log("[v0] todayChina:", todayChina, "todayTweets:", todayTweets.length, "total cache:", cache.tweets.length)
 
     return NextResponse.json({
       tweets: todayTweets.slice(0, 50).map((tweet) => ({
