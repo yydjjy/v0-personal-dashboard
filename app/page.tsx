@@ -118,11 +118,11 @@ export default function DashboardPage() {
           {/* Right Column - Prices & Polystrike */}
           <div className="lg:col-span-3 space-y-3">
             {/* Prices Panel */}
-            <div className="bg-card/30 border border-border/50 rounded-lg p-3" style={{ height: "calc(100vh - 420px)" }}>
+            <div className="bg-card/30 border border-border/50 rounded-lg p-3" style={{ height: "calc(100vh - 380px)" }}>
               <PricesPanel />
             </div>
             {/* Polystrike Tracker */}
-            <div style={{ height: "200px" }}>
+            <div style={{ height: "160px" }}>
               <PolymarketEmbed />
             </div>
           </div>
