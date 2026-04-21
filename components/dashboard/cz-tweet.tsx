@@ -53,9 +53,9 @@ export function CZTweet() {
   const highlightTimerRef = useRef<NodeJS.Timeout | null>(null)
   
   const { data, error, isLoading, isValidating, mutate } = useSWR<CZData>("/api/twitter/cz", fetcher, {
-    refreshInterval: 30000, // Check every 30 seconds - since_id makes this cost-efficient
-    revalidateOnFocus: false, // Don't refetch on focus to save API calls
-    dedupingInterval: 15000,
+    refreshInterval: 60000, // Check every 60 seconds (server caches for 60s)
+    revalidateOnFocus: false,
+    dedupingInterval: 30000,
   })
   
   const handleRefresh = useCallback(() => {

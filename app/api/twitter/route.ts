@@ -93,9 +93,10 @@ export async function GET() {
     const weekStartUTC = getChinaDayStartUTC(getChinaDateString(weekAgo))
     
     // Decide fetch strategy based on cache state
+    // Key optimization: only call Twitter API when truly needed
     const cacheAge = now.getTime() - cache.lastFetchTime
-    const needsFullRefresh = cache.tweets.length === 0 || cacheAge > 10 * 60 * 1000 // 10 minutes
-    const needsIncrementalCheck = !needsFullRefresh && cacheAge > 8 * 1000 // 8 seconds for faster alerts
+    const needsFullRefresh = cache.tweets.length === 0 || cacheAge > 30 * 60 * 1000 // 30 minutes for full refresh
+    const needsIncrementalCheck = !needsFullRefresh && cacheAge > 30 * 1000 // 30 seconds for incremental (uses since_id, very cheap)
     
     let hasNewTweet = false
     

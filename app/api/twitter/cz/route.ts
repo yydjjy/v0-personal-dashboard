@@ -35,8 +35,8 @@ export async function GET() {
   try {
     const now = Date.now()
     
-    // Only fetch every 30 seconds - since_id optimization makes this efficient
-    if (cachedState.latestTweet && (now - cachedState.lastFetch) < 30000) {
+    // Only fetch every 60 seconds - since_id optimization makes this efficient
+    if (cachedState.latestTweet && (now - cachedState.lastFetch) < 60000) {
       return NextResponse.json({
         tweet: cachedState.latestTweet ? {
           id: cachedState.latestTweet.id,
@@ -71,7 +71,7 @@ export async function GET() {
         Authorization: `Bearer ${bearerToken}`,
       },
       signal: controller.signal,
-      next: { revalidate: 30 }, // Cache for 30 seconds
+      next: { revalidate: 60 }, // Cache for 60 seconds
     })
     
     clearTimeout(timeoutId)
