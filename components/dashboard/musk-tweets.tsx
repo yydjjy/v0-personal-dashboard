@@ -137,10 +137,15 @@ export function MuskTweets() {
       sendBrowserNotification(tweet.text)
     }
     
-    // Show popup for new tweet
+    // Show popup for new tweet with auto-close after 1 minute
     if (tweet) {
       setPopupTweet(tweet)
       setShowPopup(true)
+      
+      // Auto-close popup after 60 seconds
+      setTimeout(() => {
+        setShowPopup(false)
+      }, 60000)
     }
     
     try {
