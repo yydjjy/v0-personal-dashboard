@@ -20,7 +20,7 @@ interface Tweet {
 
 // Stable in-memory cache
 let cache = {
-  tweets: [] as Tweet[],           // All tweets from past 7 days
+  tweets: [] as Tweet[],           // All tweets from past 31 days
   lastFetchTime: 0,                // Last successful fetch timestamp
   lastTweetId: null as string | null,
   isFirstFetch: true,              // Track if this is the first fetch after server restart
@@ -88,9 +88,9 @@ export async function GET() {
     const now = new Date()
     const todayChina = getChinaDateString(now)
     
-    // Calculate 7 days ago start time
-    const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
-    const weekStartUTC = getChinaDayStartUTC(getChinaDateString(weekAgo))
+    // Calculate 31 days ago start time for history
+    const monthAgo = new Date(now.getTime() - 31 * 24 * 60 * 60 * 1000)
+    const monthStartUTC = getChinaDayStartUTC(getChinaDateString(monthAgo))
     
     // Decide fetch strategy based on cache state
     // Key optimization: only call Twitter API when truly needed
@@ -101,8 +101,8 @@ export async function GET() {
     let hasNewTweet = false
     
     if (needsFullRefresh) {
-      // Full fetch: get all tweets from past 7 days
-      const tweets = await fetchTweets(bearerToken, weekStartUTC)
+      // Full fetch: get all tweets from past 31 days
+      const tweets = await fetchTweets(bearerToken, monthStartUTC)
       if (tweets.length > 0) {
         // Only mark as new if NOT first fetch AND tweet ID changed
         // This prevents false alerts on server restart
@@ -116,7 +116,7 @@ export async function GET() {
       cache.lastFetchTime = now.getTime()
     } else if (needsIncrementalCheck && cache.lastTweetId) {
       // Incremental fetch: only get tweets newer than last known
-      const newTweets = await fetchTweets(bearerToken, weekStartUTC, cache.lastTweetId)
+      const newTweets = await fetchTweets(bearerToken, monthStartUTC, cache.lastTweetId)
       if (newTweets.length > 0) {
         // Real new tweets found - this is a genuine alert
         hasNewTweet = true
@@ -127,11 +127,11 @@ export async function GET() {
       cache.lastFetchTime = now.getTime()
     }
     
-    // Filter out tweets older than 7 days from cache
-    const sevenDaysAgoStr = getChinaDateString(weekAgo)
+    // Filter out tweets older than 31 days from cache
+    const monthAgoStr = getChinaDateString(monthAgo)
     cache.tweets = cache.tweets.filter(t => {
       const tweetDate = getChinaDateString(new Date(t.created_at))
-      return tweetDate >= sevenDaysAgoStr
+      return tweetDate >= monthAgoStr
     })
     
     // Calculate daily stats from cached tweets
@@ -141,9 +141,9 @@ export async function GET() {
       dailyCounts[date] = (dailyCounts[date] || 0) + 1
     }
     
-    // Build daily stats array for past 7 days
+    // Build daily stats array for past 31 days
     const dailyStats: { date: string; count: number }[] = []
-    for (let i = 6; i >= 0; i--) {
+    for (let i = 30; i >= 0; i--) {
       const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000)
       const dateStr = getChinaDateString(d)
       dailyStats.push({

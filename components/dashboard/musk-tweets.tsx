@@ -2,9 +2,9 @@
 
 import { useState, useEffect, useRef, useCallback } from "react"
 import useSWR from "swr"
-import { Twitter, Heart, Repeat2, MessageCircle, ExternalLink, RefreshCw, Maximize2, X, Bell, BellRing } from "lucide-react"
+import { Twitter, Heart, Repeat2, MessageCircle, ExternalLink, RefreshCw, Maximize2, X, Bell, BellRing, Calendar } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 
 interface Tweet {
@@ -278,24 +278,95 @@ export function MuskTweets() {
               </span>
             )}
             {data?.dailyStats && data.dailyStats.length > 0 && (
-              <div className="flex items-center gap-0.5 ml-1">
-                {data.dailyStats.map((stat, idx) => (
-                  <div
-                    key={stat.date}
-                    className="flex flex-col items-center"
-                    title={`${stat.date}: ${stat.count}条`}
-                  >
-                    <span className="text-[8px] text-muted-foreground">
-                      {idx === data.dailyStats!.length - 1 ? "今" : stat.date.slice(8)}
-                    </span>
-                    <span className={cn(
-                      "text-[9px] px-1 rounded font-medium min-w-[16px] text-center",
-                      stat.count > 0 ? "bg-sky-500/20 text-sky-500" : "bg-muted text-muted-foreground"
-                    )}>
-                      {stat.count}
-                    </span>
-                  </div>
-                ))}
+              <div className="flex items-center gap-1 ml-1">
+                {/* Show last 7 days inline */}
+                <div className="flex items-center gap-0.5">
+                  {data.dailyStats.slice(-7).map((stat, idx, arr) => (
+                    <div
+                      key={stat.date}
+                      className="flex flex-col items-center"
+                      title={`${stat.date}: ${stat.count}条`}
+                    >
+                      <span className="text-[8px] text-muted-foreground">
+                        {idx === arr.length - 1 ? "今" : stat.date.slice(8)}
+                      </span>
+                      <span className={cn(
+                        "text-[9px] px-1 rounded font-medium min-w-[16px] text-center",
+                        stat.count > 0 ? "bg-sky-500/20 text-sky-500" : "bg-muted text-muted-foreground"
+                      )}>
+                        {stat.count}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                {/* 31-day history button */}
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <button
+                      className="h-5 w-5 ml-1 flex items-center justify-center rounded hover:bg-muted"
+                      title="查看31天历史记录"
+                    >
+                      <Calendar className="w-3 h-3 text-muted-foreground hover:text-sky-500" />
+                    </button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-md">
+                    <DialogTitle className="flex items-center gap-2 text-base">
+                      <Calendar className="w-4 h-4" />
+                      马斯克推文 - 31天历史记录
+                    </DialogTitle>
+                    <div className="mt-4 space-y-3 max-h-[60vh] overflow-y-auto">
+                      {/* Weekly breakdown */}
+                      {[0, 1, 2, 3, 4].map(weekIdx => {
+                        const weekStart = weekIdx * 7
+                        const weekEnd = Math.min(weekStart + 7, data.dailyStats!.length)
+                        const weekData = data.dailyStats!.slice(weekStart, weekEnd)
+                        if (weekData.length === 0) return null
+                        const weekTotal = weekData.reduce((sum, d) => sum + d.count, 0)
+                        const startDate = weekData[0]?.date
+                        const endDate = weekData[weekData.length - 1]?.date
+                        
+                        return (
+                          <div key={weekIdx} className="border border-border/50 rounded-lg p-2">
+                            <div className="flex justify-between items-center mb-2">
+                              <span className="text-xs text-muted-foreground">
+                                {startDate?.slice(5)} ~ {endDate?.slice(5)}
+                              </span>
+                              <span className="text-xs font-medium text-sky-500">
+                                共{weekTotal}条
+                              </span>
+                            </div>
+                            <div className="flex gap-1">
+                              {weekData.map((stat) => (
+                                <div
+                                  key={stat.date}
+                                  className="flex-1 flex flex-col items-center"
+                                  title={`${stat.date}: ${stat.count}条`}
+                                >
+                                  <span className="text-[9px] text-muted-foreground">
+                                    {stat.date.slice(8)}
+                                  </span>
+                                  <span className={cn(
+                                    "text-xs px-1.5 py-0.5 rounded font-medium min-w-[20px] text-center",
+                                    stat.count > 0 ? "bg-sky-500/20 text-sky-500" : "bg-muted text-muted-foreground"
+                                  )}>
+                                    {stat.count}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )
+                      })}
+                      {/* Total summary */}
+                      <div className="pt-2 border-t border-border/50 flex justify-between items-center">
+                        <span className="text-sm text-muted-foreground">31天总计</span>
+                        <span className="text-lg font-bold text-sky-500">
+                          {data.dailyStats!.reduce((sum, d) => sum + d.count, 0)}条
+                        </span>
+                      </div>
+                    </div>
+                  </DialogContent>
+                </Dialog>
               </div>
             )}
           </div>
