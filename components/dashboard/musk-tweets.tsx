@@ -265,173 +265,132 @@ export function MuskTweets() {
   const tweets = data?.tweets || []
   const hasError = error || data?.error
 
+  // Simple sparkline component based on daily stats
+  const Sparkline = () => {
+    const points = data?.dailyStats?.slice(-14).map(d => d.count) || [5, 8, 6, 12, 9, 15, 11]
+    const max = Math.max(...points, 1)
+    const min = Math.min(...points)
+    const range = max - min || 1
+    const width = 80
+    const height = 28
+    const pathData = points.map((p, i) => {
+      const x = (i / (points.length - 1)) * width
+      const y = height - ((p - min) / range) * (height - 4) - 2
+      return `${i === 0 ? 'M' : 'L'} ${x} ${y}`
+    }).join(' ')
+    
+    return (
+      <svg width={width} height={height} className="text-orange-500">
+        <path d={pathData} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    )
+  }
+
   return (
     <>
-      <div className="h-full flex flex-col bg-card/30 rounded-lg border border-border/50 p-2">
-        <div className="flex items-center justify-between mb-1.5">
-          <div className="flex items-center gap-1.5 text-xs font-medium">
-            <Twitter className="w-3.5 h-3.5 text-sky-500" />
-            <span>Elon Musk</span>
-            {data?.todayCount !== undefined && (
-              <span className="text-[9px] px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-500 font-medium">
-                今日{data.todayCount}条
-              </span>
-            )}
-            {data?.dailyStats && data.dailyStats.length > 0 && (
-              <div className="flex items-center gap-1 ml-1">
-                {/* Show last 7 days inline */}
-                <div className="flex items-center gap-0.5">
-                  {data.dailyStats.slice(-7).map((stat, idx, arr) => (
-                    <div
-                      key={stat.date}
-                      className="flex flex-col items-center"
-                      title={`${stat.date}: ${stat.count}条`}
-                    >
-                      <span className="text-[8px] text-muted-foreground">
-                        {idx === arr.length - 1 ? "今" : stat.date.slice(8)}
-                      </span>
-                      <span className={cn(
-                        "text-[9px] px-1 rounded font-medium min-w-[16px] text-center",
-                        stat.count > 0 ? "bg-sky-500/20 text-sky-500" : "bg-muted text-muted-foreground"
-                      )}>
-                        {stat.count}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                {/* 31-day history button */}
-                <Dialog>
-                  <DialogTrigger asChild>
-                    <button
-                      className="h-5 w-5 ml-1 flex items-center justify-center rounded hover:bg-muted"
-                      title="查看31天历史记录"
-                    >
-                      <Calendar className="w-3 h-3 text-muted-foreground hover:text-sky-500" />
-                    </button>
-                  </DialogTrigger>
-                  <DialogContent className="sm:max-w-md">
-                    <DialogTitle className="flex items-center gap-2 text-base">
-                      <Calendar className="w-4 h-4" />
-                      马斯克推文 - 31天历史记录
-                    </DialogTitle>
-                    <div className="mt-4 space-y-3 max-h-[60vh] overflow-y-auto">
-                      {/* Weekly breakdown */}
-                      {[0, 1, 2, 3, 4].map(weekIdx => {
-                        const weekStart = weekIdx * 7
-                        const weekEnd = Math.min(weekStart + 7, data.dailyStats!.length)
-                        const weekData = data.dailyStats!.slice(weekStart, weekEnd)
-                        if (weekData.length === 0) return null
-                        const weekTotal = weekData.reduce((sum, d) => sum + d.count, 0)
-                        const startDate = weekData[0]?.date
-                        const endDate = weekData[weekData.length - 1]?.date
-                        
-                        return (
-                          <div key={weekIdx} className="border border-border/50 rounded-lg p-2">
-                            <div className="flex justify-between items-center mb-2">
-                              <span className="text-xs text-muted-foreground">
-                                {startDate?.slice(5)} ~ {endDate?.slice(5)}
-                              </span>
-                              <span className="text-xs font-medium text-sky-500">
-                                共{weekTotal}条
-                              </span>
-                            </div>
-                            <div className="flex gap-1">
-                              {weekData.map((stat) => (
-                                <div
-                                  key={stat.date}
-                                  className="flex-1 flex flex-col items-center"
-                                  title={`${stat.date}: ${stat.count}条`}
-                                >
-                                  <span className="text-[9px] text-muted-foreground">
-                                    {stat.date.slice(8)}
-                                  </span>
-                                  <span className={cn(
-                                    "text-xs px-1.5 py-0.5 rounded font-medium min-w-[20px] text-center",
-                                    stat.count > 0 ? "bg-sky-500/20 text-sky-500" : "bg-muted text-muted-foreground"
-                                  )}>
-                                    {stat.count}
-                                  </span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )
-                      })}
-                      {/* Total summary */}
-                      <div className="pt-2 border-t border-border/50 flex justify-between items-center">
-                        <span className="text-sm text-muted-foreground">31天总计</span>
-                        <span className="text-lg font-bold text-sky-500">
-                          {data.dailyStats!.reduce((sum, d) => sum + d.count, 0)}条
-                        </span>
-                      </div>
-                    </div>
-                  </DialogContent>
-                </Dialog>
+      <div className="h-full flex flex-col bg-card/30 rounded-lg border border-border/50 p-3">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-2">
+            <Twitter className="w-4 h-4 text-sky-500" />
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm font-semibold">Elon Musk 推文监</span>
+                {data?.todayCount !== undefined && (
+                  <span className="text-xs px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-500 font-medium">
+                    今日{data.todayCount}
+                  </span>
+                )}
               </div>
-            )}
+            </div>
           </div>
-          <div className="flex items-center gap-0.5">
+          <div className="flex items-center gap-2">
+            <span className="flex items-center gap-1 text-[10px] text-emerald-500">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              LIVE
+            </span>
             <Button
               variant="ghost"
               size="icon"
-              className={cn(
-                "h-5 w-5 relative",
-                isNewTweet && "text-amber-500"
-              )}
-              onClick={async () => {
-                if (notificationPermission !== "granted") {
-                  await requestNotificationPermission()
-                }
-                setNotificationEnabled(!notificationEnabled)
-              }}
-              title={
-                notificationPermission !== "granted" 
-                  ? "点击开启后台通知权限" 
-                  : notificationEnabled 
-                    ? "关闭通知" 
-                    : "开启通知"
-              }
-            >
-              {isNewTweet ? (
-                <BellRing className="w-3 h-3 animate-bell-ring" />
-              ) : (
-                <Bell className={cn("w-3 h-3", !notificationEnabled && "opacity-50")} />
-              )}
-              {notificationEnabled && notificationPermission === "granted" && (
-                <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 bg-emerald-500 rounded-full" />
-              )}
-              {notificationEnabled && notificationPermission !== "granted" && (
-                <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 bg-amber-500 rounded-full" />
-              )}
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-5 w-5"
-              onClick={handleRefresh}
+              className="h-6 w-6"
+              onClick={() => mutate(undefined, { revalidate: true })}
               disabled={isLoading || isValidating}
             >
               <RefreshCw className={cn("w-3 h-3", (isLoading || isValidating) && "animate-spin")} />
             </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-5 w-5"
-              onClick={() => setIsFullscreen(true)}
-            >
-              <Maximize2 className="w-3 h-3" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-5 w-5"
-              onClick={() => window.open("https://twitter.com/elonmusk", "_blank")}
-            >
-              <ExternalLink className="w-3 h-3" />
-            </Button>
           </div>
         </div>
 
+        {/* Sparkline */}
+        <div className="mb-2">
+          <Sparkline />
+        </div>
+          
+        {/* 31-day history dialog - keep it accessible */}
+        {data?.dailyStats && data.dailyStats.length > 0 && (
+          <Dialog>
+            <DialogTrigger asChild>
+              <button className="hidden" id="musk-history-dialog" />
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md">
+              <DialogTitle className="flex items-center gap-2 text-base">
+                <Calendar className="w-4 h-4" />
+                马斯克推文 - 31天历史记录
+              </DialogTitle>
+              <div className="mt-4 space-y-3 max-h-[60vh] overflow-y-auto">
+                {[0, 1, 2, 3, 4].map(weekIdx => {
+                  const weekStart = weekIdx * 7
+                  const weekEnd = Math.min(weekStart + 7, data.dailyStats!.length)
+                  const weekData = data.dailyStats!.slice(weekStart, weekEnd)
+                  if (weekData.length === 0) return null
+                  const weekTotal = weekData.reduce((sum, d) => sum + d.count, 0)
+                  const startDate = weekData[0]?.date
+                  const endDate = weekData[weekData.length - 1]?.date
+                  
+                  return (
+                    <div key={weekIdx} className="border border-border/50 rounded-lg p-2">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="text-xs text-muted-foreground">
+                          {startDate?.slice(5)} ~ {endDate?.slice(5)}
+                        </span>
+                        <span className="text-xs font-medium text-sky-500">
+                          共{weekTotal}条
+                        </span>
+                      </div>
+                      <div className="flex gap-1">
+                        {weekData.map((stat) => (
+                          <div
+                            key={stat.date}
+                            className="flex-1 flex flex-col items-center"
+                            title={`${stat.date}: ${stat.count}条`}
+                          >
+                            <span className="text-[9px] text-muted-foreground">
+                              {stat.date.slice(8)}
+                            </span>
+                            <span className={cn(
+                              "text-xs px-1.5 py-0.5 rounded font-medium min-w-[20px] text-center",
+                              stat.count > 0 ? "bg-sky-500/20 text-sky-500" : "bg-muted text-muted-foreground"
+                            )}>
+                              {stat.count}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )
+                })}
+                <div className="pt-2 border-t border-border/50 flex justify-between items-center">
+                  <span className="text-sm text-muted-foreground">31天总计</span>
+                  <span className="text-lg font-bold text-sky-500">
+                    {data.dailyStats!.reduce((sum, d) => sum + d.count, 0)}条
+                  </span>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+        )}
+
+        {/* Tweets List */}
         <div className={cn(
           "flex-1 overflow-y-auto scrollbar-thin space-y-1",
           isNewTweet && "ring-2 ring-amber-500/50 rounded"

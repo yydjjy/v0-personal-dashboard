@@ -1,143 +1,123 @@
 "use client"
 
 import { useState } from "react"
-import { Fish, BarChart2 } from "lucide-react"
+import { Fish, BarChart2, Settings } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { FloatingPrices } from "@/components/dashboard/floating-prices"
-import { TodoList } from "@/components/dashboard/todo-list"
 import { NewsFeed } from "@/components/dashboard/news-feed"
 import { PricesPanel } from "@/components/dashboard/prices-panel"
 import { HeaderWeatherDate } from "@/components/dashboard/header-weather-date"
-import { Hitokoto } from "@/components/dashboard/hitokoto"
 import { QuickLinks } from "@/components/dashboard/quick-links"
-import { WorldClock } from "@/components/dashboard/world-clock"
 import { Pomodoro } from "@/components/dashboard/pomodoro"
-import { EarthquakeWidget } from "@/components/dashboard/earthquake-widget"
 import { Toolbox } from "@/components/dashboard/toolbox"
-
 import { PortfolioTracker } from "@/components/dashboard/portfolio-tracker"
 import { ThemeToggle } from "@/components/dashboard/theme-toggle"
 import { MuskTweets } from "@/components/dashboard/musk-tweets"
 import { CZTweet } from "@/components/dashboard/cz-tweet"
-import { PolymarketEmbed } from "@/components/dashboard/polymarket-embed"
+import { MarketStatus } from "@/components/dashboard/market-status"
+import { AISummary } from "@/components/dashboard/ai-summary"
+import { PolymarketTracker } from "@/components/dashboard/polymarket-tracker"
 
 export default function DashboardPage() {
   const [showFloatingPrices, setShowFloatingPrices] = useState(false)
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
-        <div className="w-full px-3 py-2">
+      <header className="sticky top-0 z-50 border-b border-border/50 bg-background/95 backdrop-blur-xl">
+        <div className="w-full px-4 py-2">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              {/* Logo */}
+            {/* Left - Logo & Time */}
+            <div className="flex items-center gap-6">
               <div className="flex items-center gap-2">
                 <div className="p-1.5 rounded-lg bg-gradient-to-br from-amber-500/20 to-orange-500/20">
                   <Fish className="w-5 h-5 text-orange-500" />
                 </div>
                 <div>
-                  <h1 className="text-base font-bold text-orange-500">天才小鱼</h1>
-                  <p className="text-xs text-muted-foreground hidden sm:block">个人仪表盘</p>
+                  <h1 className="text-sm font-bold text-orange-500">天才小鱼</h1>
+                  <p className="text-[10px] text-muted-foreground">Polymarket 监测版 v2.0</p>
                 </div>
               </div>
-              {/* Time, Date, Weather - merged */}
-              <div className="hidden md:block">
-                <HeaderWeatherDate />
-              </div>
+              <HeaderWeatherDate />
             </div>
-            <div className="hidden lg:flex items-center gap-4">
-              <WorldClock />
+
+            {/* Center - Market Status */}
+            <div className="hidden lg:flex">
+              <MarketStatus />
             </div>
-            <div className="flex items-center gap-3">
+
+            {/* Right - Actions */}
+            <div className="flex items-center gap-2">
               <Button
                 variant={showFloatingPrices ? "default" : "outline"}
                 size="sm"
                 onClick={() => setShowFloatingPrices(!showFloatingPrices)}
-                className="gap-2"
-                title="实时行情悬浮窗"
+                className="gap-2 h-8"
               >
                 <BarChart2 className="w-4 h-4" />
                 <span className="hidden sm:inline">行情</span>
               </Button>
               <ThemeToggle />
+              <Button variant="ghost" size="icon" className="h-8 w-8">
+                <Settings className="w-4 h-4" />
+              </Button>
             </div>
           </div>
         </div>
       </header>
 
-      {/* Quick Links Bar */}
-      <div className="border-b border-border/50 bg-card/20">
-        <div className="w-full px-3 py-1.5 flex items-center">
+      {/* Scrolling Ticker */}
+      <div className="border-b border-border/50 bg-card/30 overflow-hidden">
+        <div className="w-full px-4 py-1.5 flex items-center gap-4">
           <QuickLinks />
           <Toolbox />
         </div>
       </div>
 
       {/* Main Content */}
-      <main className="w-full px-3 py-3">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          {/* Left Column - Pomodoro & Todo & Portfolio */}
-          <div className="lg:col-span-2 space-y-3">
-            <Pomodoro />
-            <div className="bg-card/30 border border-border/50 rounded-lg overflow-hidden flex flex-col" style={{ height: "320px" }}>
-              <div className="flex items-center justify-between px-3 py-2 border-b border-border/50 bg-card/50">
-                <span className="text-sm font-medium text-foreground">备忘录</span>
-                <span className="text-xs text-muted-foreground">!紧急 !!高 !中</span>
-              </div>
-              <div className="flex-1 p-3 overflow-hidden">
-                <TodoList />
-              </div>
+      <main className="flex-1 w-full px-4 py-3">
+        <div className="flex gap-4 h-full">
+          {/* Left Main Area - 75% */}
+          <div className="flex-1 flex flex-col gap-3" style={{ width: "75%" }}>
+            {/* Polymarket Tracker - Top Section */}
+            <div style={{ height: "320px" }}>
+              <PolymarketTracker />
             </div>
-            <div style={{ height: "calc(100vh - 640px)" }}>
-              <PortfolioTracker />
-            </div>
-          </div>
 
-          {/* Middle Left - News Feed */}
-          <div className="lg:col-span-4 space-y-3">
-            <div style={{ height: "calc(100vh - 340px)" }}>
-              <NewsFeed />
-            </div>
-            <Hitokoto />
-          </div>
-
-          {/* Middle Right - Musk Tweets & CZ Tweet & Earthquake */}
-          <div className="lg:col-span-3 space-y-3">
-            <div style={{ height: "calc(100vh - 540px)" }}>
+            {/* Musk & CZ Tweets - Side by Side */}
+            <div className="grid grid-cols-2 gap-3" style={{ height: "280px" }}>
               <MuskTweets />
-            </div>
-            <div style={{ height: "140px" }}>
               <CZTweet />
             </div>
-            <div style={{ height: "180px" }}>
-              <EarthquakeWidget />
+
+            {/* News Feed - Bottom */}
+            <div className="flex-1" style={{ minHeight: "200px" }}>
+              <NewsFeed />
             </div>
           </div>
 
-          {/* Right Column - Prices & Polystrike */}
-          <div className="lg:col-span-3 space-y-3">
-            {/* Prices Panel */}
-            <div className="bg-card/30 border border-border/50 rounded-lg p-3" style={{ height: "calc(100vh - 380px)" }}>
+          {/* Right Sidebar - 25% */}
+          <div className="flex flex-col gap-3" style={{ width: "280px" }}>
+            {/* Pomodoro Timer */}
+            <Pomodoro />
+
+            {/* Portfolio Tracker */}
+            <div style={{ height: "180px" }}>
+              <PortfolioTracker />
+            </div>
+
+            {/* Watchlist - Stocks & Crypto */}
+            <div className="flex-1 bg-card/30 border border-border/50 rounded-lg p-3 overflow-hidden">
               <PricesPanel />
             </div>
-            {/* Polystrike Tracker */}
-            <div style={{ height: "160px" }}>
-              <PolymarketEmbed />
+
+            {/* AI Summary */}
+            <div style={{ height: "180px" }}>
+              <AISummary />
             </div>
           </div>
         </div>
       </main>
-
-      {/* Footer */}
-      <footer className="border-t border-border/50 bg-card/20 py-2">
-        <div className="w-full px-3">
-          <div className="flex items-center justify-between text-sm text-muted-foreground">
-            <span>数据每分钟自动刷新</span>
-            <span>2026 天才小鱼</span>
-          </div>
-        </div>
-      </footer>
 
       {/* Floating Prices Widget */}
       {showFloatingPrices && (

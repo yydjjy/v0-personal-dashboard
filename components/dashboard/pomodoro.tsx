@@ -112,70 +112,73 @@ export function Pomodoro() {
     : ((BREAK_TIME - timeLeft) / BREAK_TIME) * 100
 
   return (
-    <div className="p-3 bg-card/30 rounded-lg border border-border/50">
-      <div className="flex items-center justify-between mb-2">
+    <div className="p-4 bg-card/30 rounded-lg border border-border/50">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          {mode === "work" ? (
-            <Zap className="w-4 h-4 text-orange-500" />
-          ) : (
-            <Coffee className="w-4 h-4 text-green-500" />
-          )}
-          <span className="text-xs font-medium text-foreground">
-            {mode === "work" ? "专注时间" : "休息时间"}
-          </span>
+          <Zap className="w-4 h-4 text-emerald-500" />
+          <span className="text-sm font-medium">交易倒计时</span>
         </div>
         <span className="text-xs text-muted-foreground">
-          已完成 {sessions} 个番茄
+          已完成 {sessions}轮
         </span>
       </div>
 
-      <div className="relative h-1.5 bg-background/50 rounded-full mb-3 overflow-hidden">
+      {/* Large Timer Display */}
+      <div className="text-center mb-4">
+        <div className={`text-5xl font-mono font-bold ${mode === "work" ? "text-emerald-500" : "text-sky-400"}`}>
+          {formatTime(timeLeft)}
+        </div>
+      </div>
+
+      {/* Action Buttons */}
+      <div className="flex items-center justify-center gap-2">
+        <Button
+          variant={isRunning ? "outline" : "default"}
+          className={`gap-2 ${!isRunning ? "bg-emerald-600 hover:bg-emerald-700 text-white" : ""}`}
+          onClick={toggleTimer}
+        >
+          {isRunning ? (
+            <>
+              <Pause className="w-4 h-4" />
+              暂停
+            </>
+          ) : (
+            <>
+              <Play className="w-4 h-4" />
+              开始 (美股精选)
+            </>
+          )}
+        </Button>
+        <Button variant="outline" size="icon" onClick={resetTimer}>
+          <RotateCcw className="w-4 h-4" />
+        </Button>
+      </div>
+
+      {/* Hidden mode switch - simplified */}
+      <div className="hidden">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7"
+          onClick={switchMode}
+        >
+          {mode === "work" ? (
+            <Coffee className="w-3.5 h-3.5" />
+          ) : (
+            <Zap className="w-3.5 h-3.5" />
+          )}
+        </Button>
+      </div>
+      
+      {/* Progress bar (subtle at bottom) */}
+      <div className="relative h-1 bg-background/30 rounded-full mt-3 overflow-hidden">
         <div
           className={`absolute left-0 top-0 h-full rounded-full transition-all duration-1000 ${
-            mode === "work" ? "bg-orange-500" : "bg-green-500"
+            mode === "work" ? "bg-emerald-500" : "bg-sky-400"
           }`}
           style={{ width: `${progress}%` }}
         />
-      </div>
-
-      <div className="flex items-center justify-between">
-        <div className="text-2xl font-mono font-bold text-foreground">
-          {formatTime(timeLeft)}
-        </div>
-        <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7"
-            onClick={switchMode}
-          >
-            {mode === "work" ? (
-              <Coffee className="w-3.5 h-3.5" />
-            ) : (
-              <Zap className="w-3.5 h-3.5" />
-            )}
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7"
-            onClick={resetTimer}
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-          </Button>
-          <Button
-            variant={isRunning ? "secondary" : "default"}
-            size="icon"
-            className="h-7 w-7"
-            onClick={toggleTimer}
-          >
-            {isRunning ? (
-              <Pause className="w-3.5 h-3.5" />
-            ) : (
-              <Play className="w-3.5 h-3.5" />
-            )}
-          </Button>
-        </div>
       </div>
     </div>
   )
