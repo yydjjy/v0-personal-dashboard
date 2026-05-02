@@ -14,9 +14,7 @@ import { PortfolioTracker } from "@/components/dashboard/portfolio-tracker"
 import { ThemeToggle } from "@/components/dashboard/theme-toggle"
 import { MuskTweets } from "@/components/dashboard/musk-tweets"
 import { CZTweet } from "@/components/dashboard/cz-tweet"
-import { MarketStatus } from "@/components/dashboard/market-status"
-import { AISummary } from "@/components/dashboard/ai-summary"
-import { PolymarketTracker } from "@/components/dashboard/polymarket-tracker"
+import { PolymarketEmbed } from "@/components/dashboard/polymarket-embed"
 
 export default function DashboardPage() {
   const [showFloatingPrices, setShowFloatingPrices] = useState(false)
@@ -27,23 +25,20 @@ export default function DashboardPage() {
       <header className="sticky top-0 z-50 border-b border-border/50 bg-background/95 backdrop-blur-xl">
         <div className="w-full px-4 py-2">
           <div className="flex items-center justify-between">
-            {/* Left - Logo & Time */}
-            <div className="flex items-center gap-6">
-              <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-gradient-to-br from-amber-500/20 to-orange-500/20">
-                  <Fish className="w-5 h-5 text-orange-500" />
-                </div>
-                <div>
-                  <h1 className="text-sm font-bold text-orange-500">天才小鱼</h1>
-                  <p className="text-[10px] text-muted-foreground">Polymarket 监测版 v2.0</p>
-                </div>
+            {/* Left - Logo */}
+            <div className="flex items-center gap-2">
+              <div className="p-1.5 rounded-lg bg-gradient-to-br from-amber-500/20 to-orange-500/20">
+                <Fish className="w-5 h-5 text-orange-500" />
               </div>
-              <HeaderWeatherDate />
+              <div>
+                <h1 className="text-sm font-bold text-orange-500">天才小鱼</h1>
+                <p className="text-[10px] text-muted-foreground">行情监测版 v2.0</p>
+              </div>
             </div>
 
-            {/* Center - Market Status */}
-            <div className="hidden lg:flex">
-              <MarketStatus />
+            {/* Center - Time & Weather */}
+            <div className="hidden md:flex">
+              <HeaderWeatherDate />
             </div>
 
             {/* Right - Actions */}
@@ -66,7 +61,7 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      {/* Scrolling Ticker */}
+      {/* Quick Links & Tools Bar */}
       <div className="border-b border-border/50 bg-card/30 overflow-hidden">
         <div className="w-full px-4 py-1.5 flex items-center gap-4">
           <QuickLinks />
@@ -76,44 +71,43 @@ export default function DashboardPage() {
 
       {/* Main Content */}
       <main className="flex-1 w-full px-4 py-3">
-        <div className="flex gap-4 h-full">
-          {/* Left Main Area - 75% */}
-          <div className="flex-1 flex flex-col gap-3" style={{ width: "75%" }}>
-            {/* Polymarket Tracker - Top Section */}
-            <div style={{ height: "320px" }}>
-              <PolymarketTracker />
-            </div>
-
-            {/* Musk & CZ Tweets - Side by Side */}
-            <div className="grid grid-cols-2 gap-3" style={{ height: "280px" }}>
-              <MuskTweets />
-              <CZTweet />
-            </div>
-
-            {/* News Feed - Bottom */}
-            <div className="flex-1" style={{ minHeight: "200px" }}>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 h-full">
+          {/* Left Column - News & Tweets */}
+          <div className="lg:col-span-6 space-y-3">
+            {/* News Feed */}
+            <div className="bg-card/30 border border-border/50 rounded-lg" style={{ height: "calc(100vh - 300px)" }}>
               <NewsFeed />
+            </div>
+            
+            {/* Pomodoro & Portfolio */}
+            <div className="grid grid-cols-2 gap-3">
+              <Pomodoro />
+              <PortfolioTracker />
             </div>
           </div>
 
-          {/* Right Sidebar - 25% */}
-          <div className="flex flex-col gap-3" style={{ width: "280px" }}>
-            {/* Pomodoro Timer */}
-            <Pomodoro />
-
-            {/* Portfolio Tracker */}
-            <div style={{ height: "180px" }}>
-              <PortfolioTracker />
+          {/* Middle Column - Tweets */}
+          <div className="lg:col-span-3 space-y-3">
+            {/* Musk Tweets */}
+            <div style={{ height: "calc(50vh - 100px)" }}>
+              <MuskTweets />
             </div>
+            
+            {/* CZ Tweet */}
+            <div style={{ height: "calc(50vh - 100px)" }}>
+              <CZTweet />
+            </div>
+          </div>
 
-            {/* Watchlist - Stocks & Crypto */}
-            <div className="flex-1 bg-card/30 border border-border/50 rounded-lg p-3 overflow-hidden">
+          {/* Right Column - Prices */}
+          <div className="lg:col-span-3 space-y-3">
+            {/* Prices Panel */}
+            <div className="bg-card/30 border border-border/50 rounded-lg p-3" style={{ height: "calc(100vh - 380px)" }}>
               <PricesPanel />
             </div>
-
-            {/* AI Summary */}
-            <div style={{ height: "180px" }}>
-              <AISummary />
+            {/* Polystrike Tracker */}
+            <div style={{ height: "160px" }}>
+              <PolymarketEmbed />
             </div>
           </div>
         </div>
