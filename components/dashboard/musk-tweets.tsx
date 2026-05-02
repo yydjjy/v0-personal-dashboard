@@ -62,7 +62,19 @@ export function MuskTweets() {
   const [highlightEndTime, setHighlightEndTime] = useState<number | null>(null)
   const [popupTweet, setPopupTweet] = useState<Tweet | null>(null)
   const [showPopup, setShowPopup] = useState(false)
+  const [popupColorIndex, setPopupColorIndex] = useState(0)
   const audioContextRef = useRef<AudioContext | null>(null)
+  
+  // Rainbow colors: red, orange, yellow, green, cyan, blue, purple
+  const rainbowColors = [
+    { border: "border-red-500", shadow: "shadow-[0_0_30px_rgba(239,68,68,0.5)]", gradient: "from-red-500 to-rose-500", name: "红" },
+    { border: "border-orange-500", shadow: "shadow-[0_0_30px_rgba(249,115,22,0.5)]", gradient: "from-orange-500 to-amber-500", name: "橙" },
+    { border: "border-yellow-500", shadow: "shadow-[0_0_30px_rgba(234,179,8,0.5)]", gradient: "from-yellow-500 to-amber-400", name: "黄" },
+    { border: "border-green-500", shadow: "shadow-[0_0_30px_rgba(34,197,94,0.5)]", gradient: "from-green-500 to-emerald-500", name: "绿" },
+    { border: "border-cyan-500", shadow: "shadow-[0_0_30px_rgba(6,182,212,0.5)]", gradient: "from-cyan-500 to-teal-500", name: "青" },
+    { border: "border-blue-500", shadow: "shadow-[0_0_30px_rgba(59,130,246,0.5)]", gradient: "from-blue-500 to-indigo-500", name: "蓝" },
+    { border: "border-purple-500", shadow: "shadow-[0_0_30px_rgba(168,85,247,0.5)]", gradient: "from-purple-500 to-violet-500", name: "紫" },
+  ]
   const highlightTimerRef = useRef<NodeJS.Timeout | null>(null)
   const lastSeenTweetIdRef = useRef<string | null>(null)
   const isFirstLoadRef = useRef(true)
@@ -141,6 +153,8 @@ export function MuskTweets() {
     if (tweet) {
       setPopupTweet(tweet)
       setShowPopup(true)
+      // Cycle to next rainbow color
+      setPopupColorIndex(prev => (prev + 1) % 7)
       
       // Auto-close popup after 60 seconds
       setTimeout(() => {
@@ -521,16 +535,16 @@ export function MuskTweets() {
 
       {/* New Tweet Popup */}
       <Dialog open={showPopup} onOpenChange={setShowPopup}>
-        <DialogContent className="max-w-md p-0 overflow-hidden border-orange-500 shadow-[0_0_30px_rgba(249,115,22,0.5)]" aria-describedby={undefined}>
+        <DialogContent className={cn("max-w-md p-0 overflow-hidden", rainbowColors[popupColorIndex].border, rainbowColors[popupColorIndex].shadow)} aria-describedby={undefined}>
           <DialogTitle className="sr-only">New Tweet from Elon Musk</DialogTitle>
-          <div className="bg-gradient-to-r from-orange-500 to-amber-500 p-3">
+          <div className={cn("bg-gradient-to-r p-3", rainbowColors[popupColorIndex].gradient)}>
             <div className="flex items-center gap-2 text-white">
               <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
                 <Twitter className="w-6 h-6" />
               </div>
               <div>
                 <div className="font-bold text-lg">Elon Musk 发布新推文!</div>
-                <div className="text-white/80 text-sm">@elonmusk</div>
+                <div className="text-white/80 text-sm">@elonmusk · 颜色: {rainbowColors[popupColorIndex].name}</div>
               </div>
               <Button
                 variant="ghost"
