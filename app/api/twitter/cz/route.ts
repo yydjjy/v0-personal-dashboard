@@ -18,9 +18,19 @@ interface Tweet {
   }>
 }
 
-// In-memory cache for CZ's latest tweet
+// Helper to determine tweet type
+function getTweetType(tweet: Tweet): "original" | "retweet" | "quote" {
+  if (tweet.referenced_tweets) {
+    const ref = tweet.referenced_tweets[0]
+    if (ref?.type === "retweeted") return "retweet"
+    if (ref?.type === "quoted") return "quote"
+  }
+  return "original"
+}
+
+// In-memory cache for CZ's tweets
 let cachedState = {
-  latestTweet: null as Tweet | null,
+  tweets: [] as Tweet[],
   lastFetch: 0,
   lastKnownTweetId: null as string | null,
 }
@@ -36,16 +46,17 @@ export async function GET() {
     const now = Date.now()
     
     // Only fetch every 60 seconds - since_id optimization makes this efficient
-    if (cachedState.latestTweet && (now - cachedState.lastFetch) < 60000) {
+    if (cachedState.tweets.length > 0 && (now - cachedState.lastFetch) < 60000) {
       return NextResponse.json({
-        tweet: cachedState.latestTweet ? {
-          id: cachedState.latestTweet.id,
-          text: cachedState.latestTweet.text,
-          createdAt: cachedState.latestTweet.created_at,
-          likes: cachedState.latestTweet.public_metrics.like_count,
-          retweets: cachedState.latestTweet.public_metrics.retweet_count,
-          replies: cachedState.latestTweet.public_metrics.reply_count,
-        } : null,
+        tweets: cachedState.tweets.slice(0, 5).map(t => ({
+          id: t.id,
+          text: t.text,
+          createdAt: t.created_at,
+          likes: t.public_metrics.like_count,
+          retweets: t.public_metrics.retweet_count,
+          replies: t.public_metrics.reply_count,
+          type: getTweetType(t),
+        })),
         isNew: false,
         updatedAt: new Date().toISOString(),
       })
@@ -78,16 +89,17 @@ export async function GET() {
     
     if (!res.ok) {
       // Return cached data on API error
-      if (cachedState.latestTweet) {
+      if (cachedState.tweets.length > 0) {
         return NextResponse.json({
-          tweet: {
-            id: cachedState.latestTweet.id,
-            text: cachedState.latestTweet.text,
-            createdAt: cachedState.latestTweet.created_at,
-            likes: cachedState.latestTweet.public_metrics.like_count,
-            retweets: cachedState.latestTweet.public_metrics.retweet_count,
-            replies: cachedState.latestTweet.public_metrics.reply_count,
-          },
+          tweets: cachedState.tweets.slice(0, 5).map(t => ({
+            id: t.id,
+            text: t.text,
+            createdAt: t.created_at,
+            likes: t.public_metrics.like_count,
+            retweets: t.public_metrics.retweet_count,
+            replies: t.public_metrics.reply_count,
+            type: getTweetType(t),
+          })),
           isNew: false,
           updatedAt: new Date().toISOString(),
           error: "API rate limited, showing cached data"
@@ -101,56 +113,48 @@ export async function GET() {
     
     // If no new tweets found (since_id returned empty), return cached data
     if (tweets.length === 0) {
-      if (cachedState.latestTweet) {
-        // Return cached tweet - no new tweets found, no API cost for redundant data!
+      if (cachedState.tweets.length > 0) {
+        // Return cached tweets - no new tweets found
         cachedState.lastFetch = now
         return NextResponse.json({
-          tweet: {
-            id: cachedState.latestTweet.id,
-            text: cachedState.latestTweet.text,
-            createdAt: cachedState.latestTweet.created_at,
-            likes: cachedState.latestTweet.public_metrics.like_count,
-            retweets: cachedState.latestTweet.public_metrics.retweet_count,
-            replies: cachedState.latestTweet.public_metrics.reply_count,
-          },
+          tweets: cachedState.tweets.slice(0, 5).map(t => ({
+            id: t.id,
+            text: t.text,
+            createdAt: t.created_at,
+            likes: t.public_metrics.like_count,
+            retweets: t.public_metrics.retweet_count,
+            replies: t.public_metrics.reply_count,
+            type: getTweetType(t),
+          })),
           isNew: false,
           updatedAt: new Date().toISOString(),
         })
       }
       return NextResponse.json({
-        tweet: null,
+        tweets: [],
         isNew: false,
         updatedAt: new Date().toISOString(),
       })
     }
     
-    // New tweet found!
-    const latestTweet = tweets[0]
-    const isNew = cachedState.lastKnownTweetId !== null
+    // New tweets found - merge with cache
+    const isNew = cachedState.lastKnownTweetId !== null && tweets[0].id !== cachedState.lastKnownTweetId
     
-    // Update cache
-    cachedState.latestTweet = latestTweet
+    // Prepend new tweets to cache and keep only latest 10
+    cachedState.tweets = [...tweets, ...cachedState.tweets.filter(t => !tweets.find(nt => nt.id === t.id))].slice(0, 10)
     cachedState.lastFetch = now
-    cachedState.lastKnownTweetId = latestTweet.id
-
-    // Determine tweet type
-    let tweetType: "original" | "retweet" | "quote" = "original"
-    if (latestTweet.referenced_tweets) {
-      const ref = latestTweet.referenced_tweets[0]
-      if (ref?.type === "retweeted") tweetType = "retweet"
-      else if (ref?.type === "quoted") tweetType = "quote"
-    }
+    cachedState.lastKnownTweetId = tweets[0].id
 
     return NextResponse.json({
-      tweet: {
-        id: latestTweet.id,
-        text: latestTweet.text,
-        createdAt: latestTweet.created_at,
-        likes: latestTweet.public_metrics.like_count,
-        retweets: latestTweet.public_metrics.retweet_count,
-        replies: latestTweet.public_metrics.reply_count,
-        type: tweetType,
-      },
+      tweets: cachedState.tweets.slice(0, 5).map(t => ({
+        id: t.id,
+        text: t.text,
+        createdAt: t.created_at,
+        likes: t.public_metrics.like_count,
+        retweets: t.public_metrics.retweet_count,
+        replies: t.public_metrics.reply_count,
+        type: getTweetType(t),
+      })),
       isNew,
       updatedAt: new Date().toISOString(),
     })

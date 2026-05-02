@@ -17,7 +17,7 @@ interface Tweet {
 }
 
 interface CZData {
-  tweet: Tweet | null
+  tweets: Tweet[]
   isNew: boolean
   updatedAt: string
   error?: string
@@ -63,15 +63,16 @@ export function CZTweet() {
   }, [mutate])
 
   useEffect(() => {
-    if (!data?.tweet?.id) return
+    const latestTweet = data?.tweets?.[0]
+    if (!latestTweet?.id) return
     
     if (isFirstLoadRef.current) {
-      lastSeenTweetIdRef.current = data.tweet.id
+      lastSeenTweetIdRef.current = latestTweet.id
       isFirstLoadRef.current = false
       return
     }
     
-    if (lastSeenTweetIdRef.current && data.tweet.id !== lastSeenTweetIdRef.current) {
+    if (lastSeenTweetIdRef.current && latestTweet.id !== lastSeenTweetIdRef.current) {
       setIsHighlighted(true)
       
       if (highlightTimerRef.current) {
@@ -82,8 +83,8 @@ export function CZTweet() {
       }, 10 * 60 * 1000)
     }
     
-    lastSeenTweetIdRef.current = data.tweet.id
-  }, [data?.tweet?.id])
+    lastSeenTweetIdRef.current = latestTweet.id
+  }, [data?.tweets])
   
   useEffect(() => {
     return () => {
@@ -93,7 +94,7 @@ export function CZTweet() {
     }
   }, [])
 
-  const tweet = data?.tweet
+  const tweets = data?.tweets || []
   const hasError = error || data?.error
 
   const getTweetTypeLabel = (type?: string) => {
@@ -119,11 +120,9 @@ export function CZTweet() {
           </div>
           <span className="text-amber-500 font-semibold">CZ</span>
           <span className="text-[9px] text-muted-foreground">@cz_binance</span>
-          {tweet?.type && getTweetTypeLabel(tweet.type) && (
-            <span className="text-[9px] px-1 py-0.5 rounded bg-amber-500/20 text-amber-400">
-              {getTweetTypeLabel(tweet.type)}
-            </span>
-          )}
+          <span className="text-[9px] px-1 py-0.5 rounded bg-amber-500/20 text-amber-400">
+            {tweets.length}条
+          </span>
           {isHighlighted && (
             <span className="text-[9px] px-1.5 py-0.5 rounded bg-yellow-500/20 text-yellow-500 font-bold animate-pulse">
               新推文!
@@ -151,51 +150,56 @@ export function CZTweet() {
         </div>
       </div>
 
-      <div className="flex-1 overflow-hidden">
-        {isLoading && !tweet ? (
+      <div className="flex-1 overflow-y-auto space-y-1.5">
+        {isLoading && tweets.length === 0 ? (
           <div className="flex items-center justify-center h-full text-muted-foreground text-xs">
             加载中...
           </div>
-        ) : hasError && !tweet ? (
+        ) : hasError && tweets.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-muted-foreground text-xs gap-2">
             <span>获取推文失败</span>
             <Button variant="outline" size="sm" onClick={() => mutate()}>
               重试
             </Button>
           </div>
-        ) : !tweet ? (
+        ) : tweets.length === 0 ? (
           <div className="flex items-center justify-center h-full text-muted-foreground text-xs">
             暂无推文
           </div>
         ) : (
-          <div 
-            className={cn(
-              "rounded-md border p-2 cursor-pointer transition-all h-full flex flex-col",
-              isHighlighted 
-                ? "border-yellow-500 bg-yellow-500/10" 
-                : "bg-amber-950/20 border-amber-800/30 hover:border-amber-500/50"
-            )}
-            onClick={() => window.open(`https://twitter.com/cz_binance/status/${tweet.id}`, "_blank")}
-          >
-            <p className="text-xs text-foreground leading-relaxed flex-1 overflow-hidden line-clamp-3">
-              {tweet.text}
-            </p>
-            <div className="flex items-center gap-3 mt-2 text-muted-foreground text-[10px]">
-              <span className="flex items-center gap-0.5">
-                <Heart className="w-3 h-3" />
-                {formatNumber(tweet.likes)}
-              </span>
-              <span className="flex items-center gap-0.5">
-                <Repeat2 className="w-3 h-3" />
-                {formatNumber(tweet.retweets)}
-              </span>
-              <span className="flex items-center gap-0.5">
-                <MessageCircle className="w-3 h-3" />
-                {formatNumber(tweet.replies)}
-              </span>
-              <span className="ml-auto">{formatRelativeTime(tweet.createdAt)}</span>
+          tweets.map((tweet, index) => (
+            <div 
+              key={tweet.id}
+              className={cn(
+                "rounded-md border p-1.5 cursor-pointer transition-all",
+                index === 0 && isHighlighted 
+                  ? "border-yellow-500 bg-yellow-500/10" 
+                  : "bg-amber-950/20 border-amber-800/30 hover:border-amber-500/50"
+              )}
+              onClick={() => window.open(`https://twitter.com/cz_binance/status/${tweet.id}`, "_blank")}
+            >
+              <div className="flex items-center gap-1.5 mb-0.5">
+                <span className="text-[9px] text-muted-foreground">{formatRelativeTime(tweet.createdAt)}</span>
+                {tweet.type && getTweetTypeLabel(tweet.type) && (
+                  <span className="text-[8px] px-1 py-0.5 rounded bg-amber-500/20 text-amber-400">
+                    {getTweetTypeLabel(tweet.type)}
+                  </span>
+                )}
+                {index === 0 && isHighlighted && (
+                  <span className="text-[8px] px-1 py-0.5 rounded bg-yellow-500/20 text-yellow-500 font-bold animate-pulse">
+                    新!
+                  </span>
+                )}
+                <span className="ml-auto flex items-center gap-0.5 text-[9px] text-muted-foreground">
+                  <Heart className="w-2.5 h-2.5" />
+                  {formatNumber(tweet.likes)}
+                </span>
+              </div>
+              <p className="text-[11px] text-foreground leading-relaxed line-clamp-2">
+                {tweet.text}
+              </p>
             </div>
-          </div>
+          ))
         )}
       </div>
 
