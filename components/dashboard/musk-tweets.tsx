@@ -62,7 +62,13 @@ export function MuskTweets() {
   const [highlightEndTime, setHighlightEndTime] = useState<number | null>(null)
   const [popupTweet, setPopupTweet] = useState<Tweet | null>(null)
   const [showPopup, setShowPopup] = useState(false)
-  const [popupColorIndex, setPopupColorIndex] = useState(0)
+  const [popupColorIndex, setPopupColorIndex] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("musk-popup-color-index")
+      return saved ? parseInt(saved, 10) % 7 : 0
+    }
+    return 0
+  })
   const audioContextRef = useRef<AudioContext | null>(null)
   
   // Rainbow colors: red, orange, yellow, green, cyan, blue, purple
@@ -153,8 +159,12 @@ export function MuskTweets() {
     if (tweet) {
       setPopupTweet(tweet)
       setShowPopup(true)
-      // Cycle to next rainbow color
-      setPopupColorIndex(prev => (prev + 1) % 7)
+      // Cycle to next rainbow color and persist
+      setPopupColorIndex(prev => {
+        const next = (prev + 1) % 7
+        localStorage.setItem("musk-popup-color-index", next.toString())
+        return next
+      })
       
       // Auto-close popup after 60 seconds
       setTimeout(() => {

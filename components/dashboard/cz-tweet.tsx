@@ -46,11 +46,39 @@ function formatRelativeTime(dateStr: string): string {
   return date.toLocaleDateString("zh-CN", { month: "short", day: "numeric" })
 }
 
+// Firework particle component
+function Firework({ x, y, color }: { x: number; y: number; color: string }) {
+  return (
+    <div 
+      className="absolute pointer-events-none"
+      style={{ left: x, top: y }}
+    >
+      {[...Array(12)].map((_, i) => (
+        <div
+          key={i}
+          className="absolute w-2 h-2 rounded-full animate-firework"
+          style={{
+            backgroundColor: color,
+            transform: `rotate(${i * 30}deg) translateY(-20px)`,
+            animationDelay: `${Math.random() * 0.2}s`,
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
 export function CZTweet() {
   const [isHighlighted, setIsHighlighted] = useState(false)
+  const [showFireworks, setShowFireworks] = useState(false)
+  const [fireworkPositions, setFireworkPositions] = useState<{ x: number; y: number; color: string }[]>([])
   const lastSeenTweetIdRef = useRef<string | null>(null)
   const isFirstLoadRef = useRef(true)
   const highlightTimerRef = useRef<NodeJS.Timeout | null>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
+  
+  // Firework colors
+  const fireworkColors = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4", "#3b82f6", "#a855f7"]
   
   const { data, error, isLoading, isValidating, mutate } = useSWR<CZData>("/api/twitter/cz", fetcher, {
     refreshInterval: 60000,
@@ -74,6 +102,27 @@ export function CZTweet() {
     
     if (lastSeenTweetIdRef.current && latestTweet.id !== lastSeenTweetIdRef.current) {
       setIsHighlighted(true)
+      
+      // Trigger fireworks effect
+      if (containerRef.current) {
+        const rect = containerRef.current.getBoundingClientRect()
+        const positions = []
+        for (let i = 0; i < 5; i++) {
+          positions.push({
+            x: Math.random() * (rect.width - 40) + 20,
+            y: Math.random() * (rect.height - 40) + 20,
+            color: fireworkColors[Math.floor(Math.random() * fireworkColors.length)]
+          })
+        }
+        setFireworkPositions(positions)
+        setShowFireworks(true)
+        
+        // Hide fireworks after animation
+        setTimeout(() => {
+          setShowFireworks(false)
+          setFireworkPositions([])
+        }, 2000)
+      }
       
       if (highlightTimerRef.current) {
         clearTimeout(highlightTimerRef.current)
@@ -104,12 +153,19 @@ export function CZTweet() {
   }
 
   return (
-    <div className={cn(
-      "h-full flex flex-col rounded-lg border p-2 transition-all",
-      isHighlighted 
-        ? "bg-gradient-to-r from-yellow-500/20 to-amber-500/10 border-yellow-500 shadow-[0_0_15px_rgba(234,179,8,0.4)]" 
-        : "bg-gradient-to-r from-amber-950/20 to-yellow-950/10 border-amber-800/30"
-    )}>
+    <div 
+      ref={containerRef}
+      className={cn(
+        "h-full flex flex-col rounded-lg border p-2 transition-all relative overflow-hidden",
+        isHighlighted 
+          ? "bg-gradient-to-r from-yellow-500/20 to-amber-500/10 border-yellow-500 shadow-[0_0_15px_rgba(234,179,8,0.4)]" 
+          : "bg-gradient-to-r from-amber-950/20 to-yellow-950/10 border-amber-800/30"
+      )}
+    >
+      {/* Fireworks effect */}
+      {showFireworks && fireworkPositions.map((pos, idx) => (
+        <Firework key={idx} x={pos.x} y={pos.y} color={pos.color} />
+      ))}
       <div className="flex items-center justify-between mb-1.5">
         <div className="flex items-center gap-1.5 text-xs font-medium">
           <div className={cn(

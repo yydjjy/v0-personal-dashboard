@@ -138,6 +138,37 @@
   animation: scroll 40s linear infinite;
 }
 
+/* Firework Animation */
+@keyframes firework {
+  0% {
+    transform: rotate(var(--rotation, 0deg)) translateY(0) scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: rotate(var(--rotation, 0deg)) translateY(-40px) scale(1.2);
+    opacity: 0.8;
+  }
+  100% {
+    transform: rotate(var(--rotation, 0deg)) translateY(-60px) scale(0);
+    opacity: 0;
+  }
+}
+
+.animate-firework {
+  animation: firework 1s ease-out forwards;
+}
+
+/* Bell ring animation for notifications */
+@keyframes bell-ring {
+  0%, 100% { transform: rotate(0); }
+  10%, 30%, 50%, 70%, 90% { transform: rotate(-10deg); }
+  20%, 40%, 60%, 80% { transform: rotate(10deg); }
+}
+
+.animate-bell-ring {
+  animation: bell-ring 0.5s ease-in-out;
+}
+
 /* Custom scrollbar styles */
 .scrollbar-thin {
   scrollbar-width: thin;
