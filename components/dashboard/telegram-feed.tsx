@@ -114,9 +114,9 @@ export function TelegramFeed() {
   const highlightTimerRef = useRef<NodeJS.Timeout | null>(null)
 
   const { data, error, isLoading, isValidating, mutate } = useSWR<TelegramData>("/api/telegram", fetcher, {
-    refreshInterval: 5 * 60 * 1000, // Check every 5 minutes
+    refreshInterval: 2 * 60 * 1000, // Check every 2 minutes
     revalidateOnFocus: false,
-    dedupingInterval: 60000,
+    dedupingInterval: 30000,
   })
 
   useEffect(() => {
@@ -154,8 +154,10 @@ export function TelegramFeed() {
   const messages = data?.messages || []
   const hasError = error || data?.error
 
-  const handleRefresh = () => {
-    mutate(undefined, { revalidate: true })
+  const handleRefresh = async () => {
+    // Force refresh with fresh data
+    const freshData = await fetch("/api/telegram?refresh=1").then(r => r.json())
+    mutate(freshData, { revalidate: false })
   }
 
   return (
