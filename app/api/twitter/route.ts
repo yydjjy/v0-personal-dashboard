@@ -6,7 +6,6 @@ interface Tweet {
   id: string
   text: string
   created_at: string
-  in_reply_to_user_id?: string
   public_metrics: {
     like_count: number
     retweet_count: number
@@ -48,8 +47,8 @@ async function fetchTweets(
 ): Promise<Tweet[]> {
   const url = new URL(`https://api.twitter.com/2/users/${ELON_USER_ID}/tweets`)
   url.searchParams.set("max_results", "100")
-  url.searchParams.set("tweet.fields", "created_at,public_metrics,referenced_tweets,in_reply_to_user_id")
-  // Don't exclude replies - we want to include self-replies (Musk replying to his own tweets)
+  url.searchParams.set("tweet.fields", "created_at,public_metrics,referenced_tweets")
+  url.searchParams.set("exclude", "replies")
   
   if (sinceId) {
     url.searchParams.set("since_id", sinceId)
@@ -71,16 +70,7 @@ async function fetchTweets(
     if (!res.ok) return []
     
     const data = await res.json()
-    const tweets: Tweet[] = data.data || []
-    
-    // Filter: keep originals, retweets, quotes, and self-replies; exclude replies to others
-    return tweets.filter(t => {
-      // If it's a reply, only keep it if it's a reply to Elon himself (self-reply / thread)
-      if (t.in_reply_to_user_id && t.in_reply_to_user_id !== ELON_USER_ID) {
-        return false
-      }
-      return true
-    })
+    return data.data || []
   } catch {
     clearTimeout(timeoutId)
     return []
@@ -167,9 +157,6 @@ export async function GET() {
       getChinaDateString(new Date(t.created_at)) === todayChina
     )
     
-    // Calculate 30-day total (last 30 days)
-    const thirtyDayTotal = dailyStats.slice(-30).reduce((sum, d) => sum + d.count, 0)
-    
     return NextResponse.json({
       tweets: todayTweets.slice(0, 50).map((tweet) => ({
         id: tweet.id,
@@ -181,11 +168,9 @@ export async function GET() {
         quotes: tweet.public_metrics.quote_count,
         isRetweet: tweet.referenced_tweets?.some(ref => ref.type === "retweeted") || false,
         isQuote: tweet.referenced_tweets?.some(ref => ref.type === "quoted") || false,
-        isSelfReply: tweet.in_reply_to_user_id === ELON_USER_ID,
       })),
       todayDate: todayChina,
       todayCount: todayTweets.length,
-      thirtyDayTotal,
       latestTweetId: cache.lastTweetId,
       hasNewTweet,
       dailyStats,
