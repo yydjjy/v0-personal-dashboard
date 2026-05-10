@@ -17,12 +17,14 @@ interface Tweet {
   quotes: number
   isRetweet?: boolean
   isQuote?: boolean
+  isSelfReply?: boolean
 }
 
 interface TwitterData {
   tweets: Tweet[]
   todayDate: string
   todayCount: number
+  thirtyDayTotal?: number
   latestTweetId: string | null
   hasNewTweet?: boolean
   dailyStats?: { date: string; count: number }[]
@@ -299,6 +301,11 @@ export function MuskTweets() {
             {data?.todayCount !== undefined && (
               <span className="text-[9px] px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-500 font-medium">
                 今日{data.todayCount}条
+              </span>
+            )}
+            {data?.thirtyDayTotal !== undefined && (
+              <span className="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-400 font-medium">
+                30天{data.thirtyDayTotal}条
               </span>
             )}
             {data?.dailyStats && data.dailyStats.length > 0 && (
