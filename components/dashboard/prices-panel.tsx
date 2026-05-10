@@ -12,13 +12,10 @@ interface PriceData {
   eth: { price: number; change: number }
   gold: { price: number; change: number }
   silver: { price: number; change: number }
-  oil: { price: number; change: number }
   sp500: { price: number; change: number }
   nasdaq: { price: number; change: number }
   hsi: { price: number; change: number }
   shci: { price: number; change: number }
-  nikkei: { price: number; change: number }
-  kospi: { price: number; change: number }
   rates: { usdCny: number; usdHkd: number; cnyHkd: number }
 }
 
@@ -32,8 +29,6 @@ interface WatchlistStock {
   postMarketPrice?: number
   postMarketChange?: number
   marketState?: string
-  market?: string
-  currencySymbol?: string
   loading?: boolean
   error?: boolean
 }
@@ -80,13 +75,10 @@ export function PricesPanel() {
         eth: { price: 3456.78, change: -1.2 },
         gold: { price: 2654.5, change: 0.35 },
         silver: { price: 31.25, change: -0.42 },
-        oil: { price: 78.50, change: 0.65 },
         sp500: { price: 5987.45, change: 0.28 },
         nasdaq: { price: 19856.32, change: 0.45 },
         hsi: { price: 19865.5, change: 0.82 },
         shci: { price: 3256.78, change: -0.35 },
-        nikkei: { price: 38456.78, change: 0.65 },
-        kospi: { price: 2654.32, change: 0.42 },
         rates: { usdCny: 7.25, usdHkd: 7.78, cnyHkd: 1.07 },
       },
     }
@@ -139,8 +131,6 @@ export function PricesPanel() {
                 postMarketPrice: data.postMarketPrice,
                 postMarketChange: data.postMarketChange,
                 marketState: data.marketState,
-                market: data.market,
-                currencySymbol: data.currencySymbol || "$",
                 loading: false,
                 error: false,
               }
@@ -276,17 +266,16 @@ export function PricesPanel() {
             <Bitcoin className="w-3 h-3 text-orange-500" />
             <span>加密货币</span>
           </div>
-          <PriceRow name="BTC" price={prices?.btc?.price || 0} change={prices?.btc?.change || 0} />
-          <PriceRow name="ETH" price={prices?.eth?.price || 0} change={prices?.eth?.change || 0} />
+          <PriceRow name="BTC" price={prices?.btc.price || 0} change={prices?.btc.change || 0} />
+          <PriceRow name="ETH" price={prices?.eth.price || 0} change={prices?.eth.change || 0} />
         </div>
         <div className="bg-card/40 rounded p-1.5 space-y-0.5">
           <div className="flex items-center gap-1 text-muted-foreground mb-0.5">
             <Gem className="w-3 h-3 text-yellow-500" />
-            <span>大宗商品</span>
+            <span>贵金属</span>
           </div>
-          <PriceRow name="黄金" price={prices?.gold?.price || 0} change={prices?.gold?.change || 0} />
-          <PriceRow name="白银" price={prices?.silver?.price || 0} change={prices?.silver?.change || 0} />
-          <PriceRow name="原油" price={prices?.oil?.price || 0} change={prices?.oil?.change || 0} />
+          <PriceRow name="黄金" price={prices?.gold.price || 0} change={prices?.gold.change || 0} />
+          <PriceRow name="白银" price={prices?.silver.price || 0} change={prices?.silver.change || 0} />
         </div>
       </div>
 
@@ -297,12 +286,10 @@ export function PricesPanel() {
           <span>股市指数</span>
         </div>
         <div className="space-y-0.5">
-          <PriceRow name="标普500 (S&P 500)" price={prices?.sp500?.price || 0} change={prices?.sp500?.change || 0} />
-          <PriceRow name="纳斯达克 (NASDAQ)" price={prices?.nasdaq?.price || 0} change={prices?.nasdaq?.change || 0} />
-          <PriceRow name="恒生指数 (HSI)" price={prices?.hsi?.price || 0} change={prices?.hsi?.change || 0} />
-          <PriceRow name="上证指数 (SHCI)" price={prices?.shci?.price || 0} change={prices?.shci?.change || 0} prefix="" />
-          <PriceRow name="日经225 (N225)" price={prices?.nikkei?.price || 0} change={prices?.nikkei?.change || 0} prefix="¥" />
-          <PriceRow name="韩国KOSPI" price={prices?.kospi?.price || 0} change={prices?.kospi?.change || 0} prefix="₩" />
+          <PriceRow name="标普500 (S&P 500)" price={prices?.sp500.price || 0} change={prices?.sp500.change || 0} />
+          <PriceRow name="纳斯达克 (NASDAQ)" price={prices?.nasdaq.price || 0} change={prices?.nasdaq.change || 0} />
+          <PriceRow name="恒生指数 (HSI)" price={prices?.hsi.price || 0} change={prices?.hsi.change || 0} />
+          <PriceRow name="上证指数 (SHCI)" price={prices?.shci.price || 0} change={prices?.shci.change || 0} prefix="" />
         </div>
       </div>
 
@@ -344,7 +331,7 @@ export function PricesPanel() {
             <Input
               value={newStock}
               onChange={(e) => setNewStock(e.target.value)}
-              placeholder="美股:TSLA 港股:700 A股:600519"
+              placeholder="如: TSLA, AAPL"
               className="h-5 text-xs px-1"
               onKeyDown={(e) => e.key === "Enter" && addStock()}
             />
@@ -368,11 +355,9 @@ export function PricesPanel() {
                     <Loader2 className="w-3 h-3 animate-spin text-muted-foreground" />
                   ) : stock.error ? (
                     <span className="text-red-500 text-xs">错误</span>
-                  ) : stock.price === 0 ? (
-                    <span className="text-muted-foreground text-xs">加载中...</span>
                   ) : (
                     <>
-                      <span className="font-mono text-foreground">{stock.currencySymbol || "$"}{stock.price?.toFixed(2)}</span>
+                      <span className="font-mono text-foreground">${stock.price?.toFixed(2)}</span>
                       <span className={cn(
                         "font-mono text-right",
                         (stock.change || 0) >= 0 ? "text-emerald-500" : "text-red-500"
@@ -381,12 +366,12 @@ export function PricesPanel() {
                       </span>
                       {stock.preMarketPrice && (
                         <span className="text-blue-400 font-mono text-xs">
-                          盘前{stock.currencySymbol || "$"}{stock.preMarketPrice.toFixed(2)}
+                          盘前${stock.preMarketPrice.toFixed(2)}
                         </span>
                       )}
                       {stock.postMarketPrice && (
                         <span className="text-purple-400 font-mono text-xs">
-                          盘后{stock.currencySymbol || "$"}{stock.postMarketPrice.toFixed(2)}
+                          盘后${stock.postMarketPrice.toFixed(2)}
                         </span>
                       )}
                     </>

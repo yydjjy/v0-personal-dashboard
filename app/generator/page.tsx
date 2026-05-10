@@ -33,17 +33,13 @@ export default function GeneratorPage() {
   return (
     <div className="min-h-screen bg-gray-950 text-white p-8">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-4xl font-bold mb-2 text-center flex items-center justify-center gap-3">
-          🎨 Claude 中转站代码生成器
-        </h1>
-        <p className="text-gray-400 text-center mb-10">
-          直接消耗你自己的中转站 token • 不消耗 Vercel credit
-        </p>
+        <h1 className="text-4xl font-bold mb-2 text-center">🎨 Claude 中转站代码生成器</h1>
+        <p className="text-gray-400 text-center mb-10">直接消耗你自己的中转站 token • 不消耗 Vercel credit</p>
 
         <textarea
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
-          placeholder="例如：生成一个现代的深色模式仪表盘页面，使用 Shadcn UI 和 Tailwind CSS，包含侧边栏和统计卡片..."
+          placeholder="例如：生成一个现代的深色模式仪表盘页面，使用 Shadcn UI 和 Tailwind CSS..."
           className="w-full h-48 p-6 text-lg bg-gray-900 border border-gray-700 rounded-3xl focus:outline-none focus:border-blue-500 resize-none"
         />
 
