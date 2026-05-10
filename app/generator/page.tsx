@@ -22,9 +22,9 @@ export default function GeneratorPage() {
       });
 
       const data = await res.json();
-      setResult(data.result || data.error || '生成失败');
+      setResult(data.result || data.error || '生成失败，请检查中转站 API');
     } catch (err) {
-      setResult('请求失败，请检查 API 配置');
+      setResult('请求失败，请检查网络或 API 配置');
     } finally {
       setLoading(false);
     }
@@ -40,13 +40,13 @@ export default function GeneratorPage() {
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           placeholder="例如：生成一个现代的深色模式仪表盘页面，使用 Shadcn UI 和 Tailwind CSS..."
-          className="w-full h-48 p-6 text-lg bg-gray-900 border border-gray-700 rounded-3xl focus:outline-none focus:border-blue-500"
+          className="w-full h-48 p-6 text-lg bg-gray-900 border border-gray-700 rounded-3xl focus:outline-none focus:border-blue-500 resize-none"
         />
 
         <button
           onClick={generate}
           disabled={loading}
-          className="mt-6 w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 py-6 text-xl font-semibold rounded-3xl"
+          className="mt-6 w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 py-6 text-xl font-semibold rounded-3xl transition-colors"
         >
           {loading ? 'Claude 正在生成中...' : '🚀 开始生成代码'}
         </button>
@@ -54,7 +54,7 @@ export default function GeneratorPage() {
         {result && (
           <div className="mt-12">
             <h2 className="text-2xl font-semibold mb-4">生成结果：</h2>
-            <pre className="bg-gray-900 p-8 rounded-3xl overflow-auto text-sm text-gray-100 whitespace-pre-wrap">
+            <pre className="bg-gray-900 p-8 rounded-3xl overflow-auto text-sm leading-relaxed text-gray-100 whitespace-pre-wrap border border-gray-700">
               {result}
             </pre>
           </div>
