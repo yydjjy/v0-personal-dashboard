@@ -4,8 +4,8 @@ import { useEffect, useState } from "react"
 import { Globe } from "lucide-react"
 
 const cities = [
-  { name: "伦敦", timezone: "Europe/London", flag: "GB" },
-  { name: "迪拜", timezone: "Asia/Dubai", flag: "AE" },
+  { name: "东京", timezone: "Asia/Tokyo", flag: "JP" },
+  { name: "北京", timezone: "Asia/Shanghai", flag: "CN" },
   { name: "纽约", timezone: "America/New_York", flag: "US" },
 ]
 

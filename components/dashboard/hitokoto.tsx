@@ -17,35 +17,14 @@ export function Hitokoto() {
   const fetchHitokoto = useCallback(async () => {
     setLoading(true)
     try {
-      const controller = new AbortController()
-      const timeoutId = setTimeout(() => controller.abort(), 5000)
-      
-      const res = await fetch("https://v1.hitokoto.cn/?c=a&c=b&c=c&c=d&c=k", {
-        signal: controller.signal,
-      })
-      clearTimeout(timeoutId)
-      
-      if (res.ok) {
-        const text = await res.text()
-        if (text.startsWith("{")) {
-          const json = JSON.parse(text)
-          setData(json)
-        }
-      }
-    } catch {
-      // Use fallback quotes if fetch fails
-      const fallbackQuotes = [
-        { hitokoto: "生活不止眼前的苟且，还有诗和远方。", from: "高晓松", from_who: null },
-        { hitokoto: "世界上只有一种真正的英雄主义，那就是认清生活的真相后依然热爱生活。", from: "罗曼·罗兰", from_who: null },
-        { hitokoto: "人生没有白走的路，每一步都算数。", from: "李宗盛", from_who: null },
-        { hitokoto: "把每一天当作最后一天来过，总有一天你会发现你是对的。", from: "乔布斯", from_who: null },
-      ]
-      if (!data) {
-        setData(fallbackQuotes[Math.floor(Math.random() * fallbackQuotes.length)])
-      }
+      const res = await fetch("https://v1.hitokoto.cn/?c=a&c=b&c=c&c=d&c=k")
+      const json = await res.json()
+      setData(json)
+    } catch (e) {
+      console.error("Hitokoto fetch error:", e)
     }
     setLoading(false)
-  }, [data])
+  }, [])
 
   useEffect(() => {
     fetchHitokoto()

@@ -14,44 +14,16 @@ export function Pomodoro() {
   const [timeLeft, setTimeLeft] = useState(WORK_TIME)
   const [isRunning, setIsRunning] = useState(false)
   const [sessions, setSessions] = useState(0)
-  const audioContextRef = useRef<AudioContext | null>(null)
+  const audioRef = useRef<HTMLAudioElement | null>(null)
 
   useEffect(() => {
-    return () => {
-      audioContextRef.current?.close()
-    }
+    // 创建音频元素用于提示音
+    audioRef.current = new Audio("data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2teleRMGTNXVtl8PA0nG0blnDw1M5t6xXQoLP9rRrmIPAy/Rz64qFwsu29O3Vw8LN+LYrWEPCDXU0rAQEwo63dKyUw8LPOH/")
   }, [])
 
   const playSound = useCallback(() => {
-    try {
-      if (!audioContextRef.current) {
-        audioContextRef.current = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)()
-      }
-      const ctx = audioContextRef.current
-      if (ctx.state === "suspended") ctx.resume()
-
-      const now = ctx.currentTime
-      const notes = [
-        { freq: 523, time: 0, dur: 1.0 },
-        { freq: 659, time: 0.8, dur: 1.0 },
-        { freq: 784, time: 1.6, dur: 1.4 },
-      ]
-
-      for (const note of notes) {
-        const osc = ctx.createOscillator()
-        const gain = ctx.createGain()
-        osc.connect(gain)
-        gain.connect(ctx.destination)
-        osc.type = "sine"
-        osc.frequency.setValueAtTime(note.freq, now + note.time)
-        gain.gain.setValueAtTime(0, now + note.time)
-        gain.gain.linearRampToValueAtTime(0.15, now + note.time + 0.08)
-        gain.gain.exponentialRampToValueAtTime(0.001, now + note.time + note.dur)
-        osc.start(now + note.time)
-        osc.stop(now + note.time + note.dur)
-      }
-    } catch {
-      // Audio not supported
+    if (audioRef.current) {
+      audioRef.current.play().catch(() => {})
     }
   }, [])
 

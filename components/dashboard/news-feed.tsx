@@ -1,11 +1,9 @@
 "use client"
 
-import { ScrollArea } from "@/components/ui/scroll-area"
-
 import { useState, useEffect } from "react"
 import useSWR from "swr"
 import { Newspaper, Bitcoin, ExternalLink, RefreshCw, Cpu, Zap, Car, Brain } from "lucide-react"
-
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { Button } from "@/components/ui/button"
 
 type NewsCategory = "crypto" | "economic" | "ai" | "chip" | "energy" | "ev" | "all"
@@ -42,9 +40,8 @@ function formatTimeAgo(dateString: string): string {
 
 export function NewsFeed() {
   const { data, mutate, isValidating } = useSWR<{ news: NewsItem[] }>("/api/news", fetcher, {
-    refreshInterval: 60000, // 1分钟自动刷新
-    revalidateOnFocus: true,
-    dedupingInterval: 30000,
+    refreshInterval: 300000, // 5分钟自动刷新
+    revalidateOnFocus: false,
   })
   
   const [filter, setFilter] = useState<NewsCategory>("all")
@@ -99,8 +96,8 @@ export function NewsFeed() {
         ))}
       </div>
       
-      <ScrollArea className="flex-1 overflow-y-auto scrollbar-thin" style={{ scrollbarGutter: "stable" }}>
-        <div className="divide-y divide-border/30 pr-1">
+      <ScrollArea className="flex-1">
+        <div className="divide-y divide-border/30">
           {filteredNews.length === 0 ? (
             <div className="text-center text-muted-foreground py-8 text-sm">
               {isValidating ? "加载中..." : "暂无资讯"}
